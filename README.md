@@ -1,6 +1,6 @@
 # Tarkov Map Overlay
 
-**© 2026 by Bil0X** · [Deutsch](#deutsch) · [English](#english)
+**© 2026 by MrBurns1337** · [Deutsch](#deutsch) · [English](#english)
 
 <a id="deutsch"></a>
 

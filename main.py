@@ -1,6 +1,6 @@
 """Tarkov Map Overlay â€“ externes Karten-, Extract- und Quest-Overlay fÃ¼r Escape from Tarkov (PvE & PvP).
 
-Â© 2026 by Bil0X
+Â© 2026 by MrBurns1337
 
 Das Programm ist ein eigenstÃ¤ndiges Fenster. Es liest weder Spielspeicher noch verÃ¤ndert es Spieldateien
 und injiziert nichts. Angezeigt werden Ã¶ffentliche Daten von tarkov.dev; der Quest-Fortschritt wird
@@ -20,7 +20,7 @@ from overlay import data, gamelogs, screenshots, settings as cfg
 from overlay.winutil import HotkeyListener, OverlayWindow, parse_hotkey
 
 VERSION = "1.12.2"
-COPYRIGHT = "Â© 2026 by Bil0X"
+COPYRIGHT = "Â© 2026 by MrBurns1337"
 TITLE = "Tarkov Map Overlay"
 # In der PyInstaller-Exe liegen die Dateien im Entpack-Ordner (sys._MEIPASS)
 BASE = pathlib.Path(getattr(sys, "_MEIPASS", pathlib.Path(__file__).resolve().parent))
