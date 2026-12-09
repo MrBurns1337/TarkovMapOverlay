@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tarkov Map Overlay by Bil0X</title>
+  <meta name="author" content="Bil0X">
+  <link rel="stylesheet" href="vendor/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <div id="mainCol">
+    <header>
+      <div class="row titlebar">
+        <div class="drag pywebview-drag-region" data-i18n-title="app.drag">⠿ Tarkov Map <span class="by pywebview-drag-region">by Bil0X</span></div>
+        <select id="mapSelect" data-i18n-title="app.selectMap"></select>
+        <select id="layerSelect" data-i18n-title="app.layer" hidden></select>
+        <div class="spacer pywebview-drag-region"></div>
+        <button id="btnPanel" class="chip plain" data-i18n-title="app.questsTip"><span data-i18n="app.quests">Quests</span> <span id="panelArrow">▸</span></button>
+        <button id="btnReload" class="icon" data-i18n-title="app.reload">⟳</button>
+        <button id="btnHide" class="icon" data-i18n-title="app.hide">–</button>
+        <button id="btnClose" class="icon close" data-i18n-title="app.close">✕</button>
+      </div>
+      <div class="row toolbar">
+        <button class="chip pmc" data-filter="pmc" data-i18n="f.pmc">PMC</button>
+        <button class="chip scav" data-filter="scav" data-i18n="f.scav">Scav</button>
+        <button class="chip shared" data-filter="shared" data-i18n="f.shared">Beide</button>
+        <button class="chip transit" data-filter="transit" data-i18n="f.transit">Transit</button>
+        <button class="chip quest" data-filter="quests" data-i18n="f.quests" data-i18n-title="f.questsTip">Questziele</button>
+        <button class="chip plain" data-filter="labels" data-i18n="f.labels" data-i18n-title="f.labelsTip">Namen</button>
+        <button class="chip plain" id="btnStyle" data-i18n="f.sat" data-i18n-title="f.satTip" hidden>Satellit</button>
+        <div class="spacer"></div>
+        <label class="opacity" data-i18n-title="f.opacity">
+          <span>◐</span><input type="range" id="opacity" min="15" max="100" step="5">
+        </label>
+        <button class="chip plain" id="btnClick" data-i18n="f.click" data-i18n-title="f.clickTip">Durchklick</button>
+      </div>
+    </header>
+
+    <main>
+      <div id="map"></div>
+      <div id="clickBadge" hidden></div>
+      <div id="message" hidden></div>
+      <div id="toast" hidden></div>
+    </main>
+
+    <footer>
+      <span id="info"></span>
+      <span id="status"></span>
+    </footer>
+  </div>
+
+  <aside id="panel" hidden>
+    <div class="panel-head">
+      <div class="tabs">
+        <button class="tab" data-tab="quests" data-i18n="tab.quests">Quests</button>
+        <button class="tab" data-tab="items" data-i18n="tab.items">Items</button>
+        <button class="tab" data-tab="loot" data-i18n="tab.loot">Loot</button>
+        <button class="tab" data-tab="settings" data-i18n="tab.settings" data-i18n-title="tab.settingsTip">⚙</button>
+      </div>
+      <div class="spacer pywebview-drag-region"></div>
+      <button id="btnPanelClose" class="icon" data-i18n-title="panel.close">◂</button>
+    </div>
+
+    <section id="tabQuests" class="tab-body">
+      <div class="logbox">
+        <div id="logState" class="logstate" data-i18n="log.searching"></div>
+        <div class="frow">
+          <button id="btnLogSync" data-i18n="log.sync" data-i18n-title="log.syncTip"></button>
+          <button id="btnLogDir" data-i18n="log.dir" data-i18n-title="log.dirTip"></button>
+          <label class="check" data-i18n-title="log.liveTip"><input id="logAuto" type="checkbox"> <span data-i18n="log.live"></span></label>
+          <label class="check" data-i18n-title="log.autoMapTip"><input id="logMap" type="checkbox"> <span data-i18n="log.autoMap"></span></label>
+        </div>
+      </div>
+      <div class="qfilters">
+        <input id="qSearch" type="search" data-i18n-ph="q.search">
+        <div class="frow">
+          <select id="qFilter" data-i18n-title="q.show">
+            <option value="active" data-i18n="q.f.active"></option>
+            <option value="available" data-i18n="q.f.available"></option>
+            <option value="open" data-i18n="q.f.open"></option>
+            <option value="done" data-i18n="q.f.done"></option>
+            <option value="all" data-i18n="q.f.all"></option>
+          </select>
+          <select id="qTrader" data-i18n-title="q.trader"></select>
+        </div>
+        <div class="frow">
+          <label data-i18n-title="q.levelTip"><span data-i18n="q.level"></span> <input id="qLevel" type="number" min="1" max="79"></label>
+          <label class="check" data-i18n-title="q.onlyMapTip"><input id="qOnlyMap" type="checkbox"> <span data-i18n="q.onlyMap"></span></label>
+        </div>
+      </div>
+      <div id="qCount" class="muted small"></div>
+      <div id="qList" class="scroll"></div>
+    </section>
+
+    <section id="tabItems" class="tab-body" hidden>
+      <div class="qfilters">
+        <div class="frow">
+          <select id="iScope">
+            <option value="active" data-i18n="i.active"></option>
+            <option value="open" data-i18n="i.open"></option>
+          </select>
+          <label class="check"><input id="iFir" type="checkbox"> <span data-i18n="i.fir"></span></label>
+        </div>
+      </div>
+      <div id="iList" class="scroll"></div>
+    </section>
+
+    <section id="tabLoot" class="tab-body" hidden>
+      <div class="qfilters">
+        <input id="lootSearch" type="search" data-i18n-ph="loot.search">
+        <div class="frow">
+          <label class="check" data-i18n-title="loot.onlyMapTip"><input id="lootOnlyMap" type="checkbox"> <span data-i18n="loot.onlyMap"></span></label>
+          <label class="check" data-i18n-title="loot.onlyLootTip"><input id="lootOnlyLoot" type="checkbox"> <span data-i18n="loot.onlyLoot"></span></label>
+        </div>
+      </div>
+      <div id="lootSelected" hidden></div>
+      <div id="lootCount" class="muted small"></div>
+      <div id="lootList" class="scroll"></div>
+    </section>
+
+    <section id="tabSettings" class="tab-body" hidden>
+      <div class="scroll settings">
+        <div id="welcome" class="welcome" hidden>
+          <h3 data-i18n="welcome.title"></h3>
+          <p data-i18n="welcome.text"></p>
+        </div>
+
+        <h4 data-i18n="s.general"></h4>
+        <label class="field"><span data-i18n="s.uiLang"></span>
+          <select id="sUiLang"><option value="de">Deutsch</option><option value="en">English</option></select>
+        </label>
+        <label class="field"><span data-i18n="s.dataLang"></span>
+          <select id="sDataLang"></select>
+        </label>
+        <label class="field"><span data-i18n="s.mode"></span>
+          <select id="sMode">
+            <option value="pve" data-i18n="s.modePve"></option>
+            <option value="regular" data-i18n="s.modePvp"></option>
+          </select>
+        </label>
+        <p class="hint" data-i18n="s.modeTip"></p>
+        <button id="welcomeOk" class="primary" data-i18n="welcome.ok" hidden></button>
+
+        <h4 data-i18n="s.logs"></h4>
+        <div id="sLogPath" class="path"></div>
+        <div class="frow">
+          <button id="sLogChoose" data-i18n="s.logsChoose"></button>
+          <button id="sLogAuto" data-i18n="s.logsAutoBtn"></button>
+        </div>
+        <p class="hint" data-i18n="s.logsHelp"></p>
+        <label class="check" data-i18n-title="s.autoShowTip"><input id="sAutoShow" type="checkbox"> <span data-i18n="s.autoShow"></span></label>
+
+        <h4 data-i18n="s.pos"></h4>
+        <p class="hint" data-i18n="s.posHelp"></p>
+        <label class="check"><input id="sPosEnabled" type="checkbox"> <span data-i18n="s.posEnabled"></span></label>
+        <label class="check"><input id="sPosFollow" type="checkbox"> <span data-i18n="s.posFollow"></span></label>
+        <label class="check"><input id="sPosDelete" type="checkbox"> <span data-i18n="s.posDelete"></span></label>
+        <div class="autoshot">
+          <label class="check"><input id="sPosAuto" type="checkbox"> <span data-i18n="s.posAuto"></span></label>
+          <label class="check" data-i18n-title="s.posAutoStartTip"><input id="sPosAutoStart" type="checkbox"> <span data-i18n="s.posAutoStart"></span></label>
+          <div class="frow">
+            <label data-i18n-title="s.posAutoSecTip"><span data-i18n="s.posEvery"></span>
+              <input id="sPosAutoSec" type="number" min="3" max="600"> <span data-i18n="s.posSec"></span></label>
+            <label data-i18n-title="s.posKeyTip"><span data-i18n="s.posKey"></span>
+              <input id="sPosKey" type="text" maxlength="12" style="width:70px"></label>
+            <label data-i18n-title="s.posHoldTip"><span data-i18n="s.posHold"></span>
+              <input id="sPosHold" type="text" maxlength="12" style="width:70px"></label>
+          </div>
+          <p class="warn-box" data-i18n="s.posAutoWarn"></p>
+        </div>
+        <div id="sPosPath" class="path"></div>
+        <div class="frow">
+          <button id="sPosChoose" data-i18n="s.logsChoose"></button>
+          <button id="sPosDefault" data-i18n="s.posDefault"></button>
+        </div>
+
+        <h4 data-i18n="s.hotkeys"></h4>
+        <div id="sHotkeys" class="hotkeys"></div>
+        <div class="frow"><button id="sHkApply" data-i18n="s.hkApply"></button><span id="sHkMsg" class="hint"></span></div>
+        <p class="hint" data-i18n="s.hkHelp"></p>
+
+        <h4 data-i18n="s.progress"></h4>
+        <button id="sReset" class="danger" data-i18n="s.reset"></button>
+
+        <h4 data-i18n="s.about"></h4>
+        <p id="sAbout" class="hint"></p>
+      </div>
+    </section>
+  </aside>
+</div>
+<div id="grip" data-i18n-title="f.grip"></div>
+
+<script src="vendor/leaflet.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+<script src="quests.js"></script>
+<script src="loot.js"></script>
+<script src="settings.js"></script>
+</body>
+</html>
